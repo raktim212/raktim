@@ -274,6 +274,102 @@ body {
   font-weight: 600;
 }
 
+/* WEDDING COUNTDOWN TIMER */
+
+.countdown-section {
+  display: none;
+  margin: 25px auto;
+  padding: 24px 12px;
+  max-width: 580px;
+  background: linear-gradient(145deg, #fffdf7, #f5ead8);
+  border: 1px solid var(--gold-light);
+  border-radius: 8px;
+  box-shadow: 0 8px 25px #68462b12;
+  position: relative;
+  overflow: hidden;
+}
+
+.countdown-section::before {
+  content: "✧ ❀ ✧";
+  display: block;
+  color: var(--gold);
+  font-size: 23px;
+  letter-spacing: 8px;
+  margin-bottom: 12px;
+}
+
+.countdown-heading {
+  font: italic 26px 'DM Serif Display', serif;
+  color: var(--wine);
+  margin-bottom: 7px;
+}
+
+.countdown-subtitle {
+  font: italic 17px 'Cormorant Garamond', serif;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  max-width: 470px;
+  margin: auto;
+}
+
+.countdown-box {
+  padding: 15px 5px;
+  background: linear-gradient(145deg, var(--wine), var(--wine-dark));
+  border: 1px solid var(--gold);
+  border-radius: 7px;
+  box-shadow: 0 5px 15px #63263825;
+}
+
+.countdown-number {
+  display: block;
+  color: var(--gold-light);
+  font: 600 clamp(25px, 5vw, 38px) 'DM Serif Display', serif;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-label {
+  display: block;
+  margin-top: 7px;
+  color: #fffaf1;
+  font: 11px Arial, sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.countdown-date {
+  margin-top: 19px;
+  color: var(--wine);
+  font: italic 19px 'Cormorant Garamond', serif;
+}
+
+.countdown-expired {
+  font: italic 25px 'DM Serif Display', serif;
+  color: var(--wine);
+  padding: 15px 5px;
+}
+
+@media(max-width: 380px) {
+  .countdown {
+    gap: 5px;
+  }
+
+  .countdown-box {
+    padding: 12px 3px;
+  }
+
+  .countdown-label {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+}
+  
 /* QR CODE */
 
 .qr-section {
@@ -819,6 +915,71 @@ body {
 
   </section>
 
+
+<!-- WEDDING COUNTDOWN -->
+
+<section class="countdown-section" id="countdownSection">
+
+  <div class="countdown-heading">
+    <span class="en">Counting Down to Our Special Day</span>
+    <span class="bn-text">শুভ দিনের অপেক্ষায়</span>
+  </div>
+
+  <div class="countdown-subtitle">
+    <span class="en">The celebration of Raktim & Suparna</span>
+    <span class="bn-text">রক্তিম ও সুপর্ণার শুভ বিবাহোত্তর সংবর্ধনা</span>
+  </div>
+
+  <div class="countdown" id="countdown">
+
+    <div class="countdown-box">
+      <span class="countdown-number" id="cdDays">00</span>
+      <span class="countdown-label">
+        <span class="en">Days</span>
+        <span class="bn-text">দিন</span>
+      </span>
+    </div>
+
+    <div class="countdown-box">
+      <span class="countdown-number" id="cdHours">00</span>
+      <span class="countdown-label">
+        <span class="en">Hours</span>
+        <span class="bn-text">ঘণ্টা</span>
+      </span>
+    </div>
+
+    <div class="countdown-box">
+      <span class="countdown-number" id="cdMinutes">00</span>
+      <span class="countdown-label">
+        <span class="en">Minutes</span>
+        <span class="bn-text">মিনিট</span>
+      </span>
+    </div>
+
+    <div class="countdown-box">
+      <span class="countdown-number" id="cdSeconds">00</span>
+      <span class="countdown-label">
+        <span class="en">Seconds</span>
+        <span class="bn-text">সেকেন্ড</span>
+      </span>
+    </div>
+
+  </div>
+
+  <div class="countdown-expired" id="countdownExpired"
+       style="display:none;">
+    <span class="en">✧ The Celebration Has Begun! ✧</span>
+    <span class="bn-text">✧ শুভ অনুষ্ঠানের শুভ সূচনা ✧</span>
+  </div>
+
+  <div class="countdown-date">
+    <span class="en">28 January 2027 | 6:00 PM</span>
+    <span class="bn-text">২৮শে জানুয়ারি ২০২৭ | সন্ধ্যা ৬টা</span>
+  </div>
+
+</section>
+
+  
   <!-- QR CODE: SHOWN WITH ENGLISH AND BENGALI -->
 
   <section class="qr-section" id="qrSection" style="display:none;">
@@ -905,6 +1066,9 @@ function setView(view) {
   document.getElementById('qrSection').style.display =
     view === 'invitation' ? 'none' : 'block';
 
+  document.getElementById('countdownSection').style.display =
+  view === 'invitation' ? 'none' : 'block';
+
   // Set page language
   document.documentElement.lang =
     view === 'bn' ? 'bn' : 'en';
@@ -984,6 +1148,65 @@ for (let i = 0; i < 15; i++) {
 
   document.body.appendChild(spark);
 }
+
+  
+/* WEDDING COUNTDOWN TIMER */
+
+// Target: 28 January 2027, 6:00 PM Indian Standard Time
+const weddingDate = new Date(
+  "2027-01-28T18:00:00+05:30"
+).getTime();
+
+function updateWeddingCountdown() {
+
+  const now = Date.now();
+  const distance = weddingDate - now;
+
+  if (distance <= 0) {
+
+    document.getElementById("countdown").style.display = "none";
+
+    document.getElementById("countdownExpired").style.display = "block";
+
+    clearInterval(countdownInterval);
+
+    return;
+  }
+
+  const days = Math.floor(
+    distance / (1000 * 60 * 60 * 24)
+  );
+
+  const hours = Math.floor(
+    (distance / (1000 * 60 * 60)) % 24
+  );
+
+  const minutes = Math.floor(
+    (distance / (1000 * 60)) % 60
+  );
+
+  const seconds = Math.floor(
+    (distance / 1000) % 60
+  );
+
+  document.getElementById("cdDays").textContent =
+    String(days).padStart(2, "0");
+
+  document.getElementById("cdHours").textContent =
+    String(hours).padStart(2, "0");
+
+  document.getElementById("cdMinutes").textContent =
+    String(minutes).padStart(2, "0");
+
+  document.getElementById("cdSeconds").textContent =
+    String(seconds).padStart(2, "0");
+}
+
+updateWeddingCountdown();
+
+const countdownInterval = setInterval(
+  updateWeddingCountdown, 1000
+);
 
 
 /* DEFAULT VIEW: INVITATION */
